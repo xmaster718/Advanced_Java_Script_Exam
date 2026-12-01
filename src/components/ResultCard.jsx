@@ -2,7 +2,7 @@
 export default function ResultCard({ match, total }) {
   return (
     <section className={'card ' + (match ? 'bad' : 'ok')}>
-      <h2>{match ? '⚠️ Пароль найден в утечках' : '✅ В утечках не найден'}</h2>
+      <h2>{match ? ' Пароль найден в утечках' : ' В утечках не найден'}</h2>
       <p>
         {match ? (
           <>Встречался <b>{match.count.toLocaleString('ru-RU')}</b> раз(а). Смените его везде, где использовали.</>
