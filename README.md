@@ -2,7 +2,7 @@
 
 Мини-проект по предмету «Advanced JavaScript», Тема 5: проверка пароля по базе утечек без раскрытия пароля.
 
-🔗 **Демо:** https://ВАШ-ЛОГИН.github.io/ИМЯ-РЕПОЗИТОРИЯ/
+🔗 **Демо:** https:/xmaster718/.github.io/Advanced_Java_Script_Exam/
 
 ## Что проверяет проект
 Попал ли пароль в известные утечки. Используется приём **k-anonymity**:
@@ -17,13 +17,9 @@
 React 18 + Vite. Компоненты: `PasswordForm`, `ResultCard`, `ServerRequestInfo`, `HashList`. Данные: `fetch` в `useEffect` с состояниями loading / error / empty.
 
 ## Запуск
-```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # сборка в dist/
+npm run dev      # http://localhost:3000
+npm run build    # сборка в dist
 npm run preview  # проверка сборки
-```
-Открывать через `localhost` или https: на `file://` `crypto.subtle` не работает.
 
 ## Публикация
 GitHub Pages через GitHub Actions (`.github/workflows/deploy.yml`). В `vite.config.js` задан `base: './'`.
