@@ -1,14 +1,14 @@
 export default function ResultCard({ match, total }) {
-  let cardClass = '';
-  let title = '';
+  let cardClass = "";
+  let title = "";
   let message = null;
   let neighbors = 0;
   let matchCount = 0;
 
   if (match) {
     // Пароль найден в утечках
-    cardClass = 'card bad';
-    title = ' Пароль найден в утечках';
+    cardClass = "card bad";
+    title = " Пароль найден в утечках";
     message = (
       <>
         Встречался <b>{match.count.toLocaleString('ru-RU')}</b> раз(а). Смените его везде, где использовали.
@@ -18,8 +18,8 @@ export default function ResultCard({ match, total }) {
     matchCount = 1;
   } else {
     // Пароль не найден
-    cardClass = 'card ok';
-    title = ' В утечках не найден';
+    cardClass = "card ok";
+    title = " В утечках не найден";
     message = (
       <>
         Совпадения нет. Это не гарантия надёжности — важны длина и уникальность пароля.
