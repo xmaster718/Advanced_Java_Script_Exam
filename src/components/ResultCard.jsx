@@ -1,20 +1,48 @@
-// Итог проверки: найден или нет, и статистика по ответу.
 export default function ResultCard({ match, total }) {
+  let cardClass = '';
+  let title = '';
+  let message = null;
+  let neighbors = 0;
+  let matchCount = 0;
+
+  if (match) {
+    // Пароль найден в утечках
+    cardClass = 'card bad';
+    title = ' Пароль найден в утечках';
+    message = (
+      <>
+        Встречался <b>{match.count.toLocaleString('ru-RU')}</b> раз(а). Смените его везде, где использовали.
+      </>
+    );
+    neighbors = total - 1;
+    matchCount = 1;
+  } else {
+    // Пароль не найден
+    cardClass = 'card ok';
+    title = ' В утечках не найден';
+    message = (
+      <>
+        Совпадения нет. Это не гарантия надёжности — важны длина и уникальность пароля.
+      </>
+    );
+    neighbors = total;
+    matchCount = 0;
+  }
+
+  // Защита от отрицательного числа (аналог Math.max(..., 0))
+  if (neighbors < 0) {
+    neighbors = 0;
+  }
+
   return (
-    <section className={'card ' + (match ? 'bad' : 'ok')}>
-      <h2>{match ? ' Пароль найден в утечках' : ' В утечках не найден'}</h2>
-      <p>
-        {match ? (
-          <>Встречался <b>{match.count.toLocaleString('ru-RU')}</b> раз(а). Смените его везде, где использовали.</>
-        ) : (
-          <>Совпадения нет. Это не гарантия надёжности — важны длина и уникальность пароля.</>
-        )}
-      </p>
+    <section className={cardClass}>
+      <h2>{title}</h2>
+      <p>{message}</p>
       <ul className="stats">
         <li>Хешей пришло в ответе: <b>{total}</b></li>
-        <li>Среди скольких «соседей» вы спрятались: <b>{Math.max(total - (match ? 1 : 0), 0)}</b></li>
-        <li>Совпадений с вашим хешем: <b>{match ? 1 : 0}</b></li>
+        <li>Среди скольких «соседей» вы спрятались: <b>{neighbors}</b></li>
+        <li>Совпадений с вашим хешем: <b>{matchCount}</b></li>
       </ul>
     </section>
-  )
+  );
 }
