@@ -6,40 +6,103 @@ export default function PasswordForm({ onSubmit, loading }) {
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
 
+  const examples = ["password", "123456", "Qwerty123!"]
+
   function handleSubmit(e) {
     e.preventDefault()
-    if (!password) return setError('Введите пароль')
-    if (password.length > 128) return setError('Пароль слишком длинный (максимум 128 символов)')
-    setError('')
+
+    // Проверка: поле пустое
+    if (!password) {
+      setError("Введите пароль")
+      return
+    }
+
+    // Проверка: пароль слишком длинный
+    if (password.length > 128) {
+      setError("Пароль слишком длинный (максимум 128 символов)")
+      return
+    }
+
+    // Всё в порядке: сбрасываем ошибку и отправляем пароль наверх
+    setError("")
     onSubmit(password)
+  }
+
+  function handlePasswordChange(e) {
+    setPassword(e.target.value)
+  }
+
+  function toggleShow() {
+    if (show) {
+      setShow(false)
+    } else {
+      setShow(true)
+    }
+  }
+
+  // Тип поля: видимый текст или скрытый пароль
+  let inputType = "password"
+  let toggleLabel = "Показать"
+  if (show) {
+    inputType = "text"
+    toggleLabel = "Скрыть"
+  }
+
+  // Подпись на кнопке отправки
+  let submitLabel = "Проверить"
+  if (loading) {
+    submitLabel = "Проверяю…"
+  }
+
+  // Блок с ошибкой показываем, только если ошибка не пустая
+  let errorBlock = null
+  if (error) {
+    errorBlock = <p className="err">{error}</p>
+  }
+
+  // Кнопки с примерами паролей
+  const exampleButtons = []
+  for (let i = 0; i < examples.length; i++) {
+    const example = examples[i]
+    exampleButtons.push(
+      <button
+        key={example}
+        type="button"
+        className="ghost small"
+        onClick={function () {
+          setPassword(example)
+        }}
+      >
+        {example}
+      </button>
+    )
   }
 
   return (
     <form className="card" onSubmit={handleSubmit}>
       <div className="row">
         <input
-          type={show ? 'text' : 'password'}
+          type={inputType}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={handlePasswordChange}
           placeholder="Введите пароль"
           autoComplete="off"
           aria-label="Пароль"
         />
-        <button type="button" className="ghost" onClick={() => setShow((s) => !s)}>
-          {show ? 'Скрыть' : 'Показать'}
+        <button type="button" className="ghost" onClick={toggleShow}>
+          {toggleLabel}
         </button>
       </div>
-      {error && <p className="err">{error}</p>}
+
+      {errorBlock}
+
       <button type="submit" disabled={loading} className="full">
-        {loading ? 'Проверяю…' : 'Проверить'}
+        {submitLabel}
       </button>
+
       <div className="chips">
         Примеры:
-        {['password', '123456', 'Qwerty123!'].map((s) => (
-          <button key={s} type="button" className="ghost small" onClick={() => setPassword(s)}>
-            {s}
-          </button>
-        ))}
+        {exampleButtons}
       </div>
     </form>
   )
