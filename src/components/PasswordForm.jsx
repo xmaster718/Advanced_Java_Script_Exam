@@ -74,6 +74,7 @@ export default function PasswordForm({ onSubmit, loading }) {
         className="ghost small"
         onClick={function () {
           setPassword(example);
+          setError("");
         }}
       >
         {example}
