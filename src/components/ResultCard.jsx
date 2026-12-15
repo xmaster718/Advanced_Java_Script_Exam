@@ -37,7 +37,7 @@ export default function ResultCard({ match, total }) {
   }
 
   return (
-    <section className={cardClass}>
+    <section className={cardClass} aria-live="polite" aria-atomic="true">
       <h2>{title}</h2>
       <p>{message}</p>
       <ul className="stats">
