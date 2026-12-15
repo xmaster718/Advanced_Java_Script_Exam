@@ -1,92 +1,97 @@
-import { useState } from 'react'
+import { useState } from "react";
 
 // Форма с контролируемым полем и проверкой ввода.
 export default function PasswordForm({ onSubmit, loading }) {
-  const [password, setPassword] = useState('')
-  const [show, setShow] = useState(false)
-  const [error, setError] = useState('')
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
 
-  const examples = ["password", "123456", "Qwerty123!"]
+  const examples = ["password", "123456", "Qwerty123!"];
+  const checks = [
+    { label: "8+ символов", valid: [...password].length >= 8 },
+    { label: "Заглавная буква", valid: /[A-ZА-ЯЁ]/.test(password) },
+    { label: "Строчная буква", valid: /[a-zа-яё]/.test(password) },
+    { label: "Цифра", valid: /\d/.test(password) },
+    { label: "Спецсимвол", valid: /[^\p{L}\p{N}\s]/u.test(password) },
+  ];
 
   function handleSubmit(e) {
-    e.preventDefault()
+    e.preventDefault();
 
     // Проверка: поле пустое
     if (!password) {
-      setError("Введите пароль")
-      return
+      setError("Введите пароль");
+      return;
     }
 
     // Проверка: пароль слишком длинный
     if (password.length > 128) {
-      setError("Пароль слишком длинный (максимум 128 символов)")
-      return
+      setError("Пароль слишком длинный (максимум 128 символов)");
+      return;
     }
 
-    // Всё в порядке: сбрасываем ошибку и отправляем пароль наверх
-    setError("")
-    onSubmit(password)
+    // Ошибка проверки утечки всё равно важна даже для слабого пароля.
+    setError("");
+    onSubmit(password);
   }
 
   function handlePasswordChange(e) {
-    setPassword(e.target.value)
+    setPassword(e.target.value);
   }
 
   function toggleShow() {
-    if (show) {
-      setShow(false)
-    } else {
-      setShow(true)
-    }
+    setShow((currentValue) => !currentValue);
   }
 
   // Тип поля: видимый текст или скрытый пароль
-  let inputType = "password"
-  let toggleLabel = "Показать"
+  let inputType = "password";
+  let toggleLabel = "Показать";
   if (show) {
-    inputType = "text"
-    toggleLabel = "Скрыть"
+    inputType = "text";
+    toggleLabel = "Скрыть";
   }
 
   // Подпись на кнопке отправки
-  let submitLabel = "Проверить"
+  let submitLabel = "Проверить";
   if (loading) {
-    submitLabel = "Проверяю…"
+    submitLabel = "Проверяю…";
   }
 
   // Блок с ошибкой показываем, только если ошибка не пустая
-  let errorBlock = null
+  let errorBlock = null;
   if (error) {
-    errorBlock = <p className="err">{error}</p>
+    errorBlock = <p className="err">{error}</p>;
   }
 
   // Кнопки с примерами паролей
-  const exampleButtons = []
+  const exampleButtons = [];
   for (let i = 0; i < examples.length; i++) {
-    const example = examples[i]
+    const example = examples[i];
     exampleButtons.push(
       <button
         key={example}
         type="button"
         className="ghost small"
         onClick={function () {
-          setPassword(example)
+          setPassword(example);
         }}
       >
         {example}
-      </button>
-    )
+      </button>,
+    );
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit}>
+    <form className="card form-card" onSubmit={handleSubmit}>
       <div className="row">
         <input
           type={inputType}
           value={password}
           onChange={handlePasswordChange}
-          placeholder="Введите пароль"
-          autoComplete="off"
+          placeholder="Введите пароль для проверки утечки"
+          autoComplete="new-password"
+          maxLength={128}
+          required
           aria-label="Пароль"
         />
         <button type="button" className="ghost" onClick={toggleShow}>
@@ -94,9 +99,25 @@ export default function PasswordForm({ onSubmit, loading }) {
         </button>
       </div>
 
+      <div className="quick-rules" aria-label="Рекомендации по стойкости">
+        {checks.map((check) => (
+          <span
+            key={check.label}
+            className={check.valid ? "quick-rule passed" : "quick-rule"}
+          >
+            <i>{check.valid ? "✓" : "○"}</i>
+            {check.label}
+          </span>
+        ))}
+      </div>
+      <p className="form-hint">
+        Подсказки оценивают длину и состав. Для проверки утечки подойдёт любой
+        пароль.
+      </p>
+
       {errorBlock}
 
-      <button type="submit" disabled={loading} className="full">
+      <button type="submit" disabled={loading} className="button-primary full">
         {submitLabel}
       </button>
 
@@ -105,5 +126,5 @@ export default function PasswordForm({ onSubmit, loading }) {
         {exampleButtons}
       </div>
     </form>
-  )
+  );
 }

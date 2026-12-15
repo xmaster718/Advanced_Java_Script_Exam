@@ -11,7 +11,8 @@ export default function ResultCard({ match, total }) {
     title = " Пароль найден в утечках";
     message = (
       <>
-        Встречался <b>{match.count.toLocaleString('ru-RU')}</b> раз(а). Смените его везде, где использовали.
+        Встречался <b>{match.count.toLocaleString("ru-RU")}</b> раз(а). Смените
+        его везде, где использовали.
       </>
     );
     neighbors = total - 1;
@@ -22,7 +23,8 @@ export default function ResultCard({ match, total }) {
     title = " В утечках не найден";
     message = (
       <>
-        Совпадения нет. Это не гарантия надёжности — важны длина и уникальность пароля.
+        Совпадения нет. Это не гарантия надёжности — важны длина и уникальность
+        пароля.
       </>
     );
     neighbors = total;
@@ -39,9 +41,15 @@ export default function ResultCard({ match, total }) {
       <h2>{title}</h2>
       <p>{message}</p>
       <ul className="stats">
-        <li>Хешей пришло в ответе: <b>{total}</b></li>
-        <li>Среди скольких «соседей» вы спрятались: <b>{neighbors}</b></li>
-        <li>Совпадений с вашим хешем: <b>{matchCount}</b></li>
+        <li>
+          Хешей пришло в ответе: <b>{total}</b>
+        </li>
+        <li>
+          Среди скольких «соседей» вы спрятались: <b>{neighbors}</b>
+        </li>
+        <li>
+          Совпадений с вашим хешем: <b>{matchCount}</b>
+        </li>
       </ul>
     </section>
   );
