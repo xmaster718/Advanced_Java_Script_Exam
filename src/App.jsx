@@ -360,7 +360,9 @@ function StrengthPage({ lastCheck, setLastCheck }) {
           <span>Оценка стойкости</span>
           <b
             className={
-              result.score < 3
+              !value
+                ? ""
+                : result.score < 3
                 ? "weak-text"
                 : result.score < 5
                   ? "medium-text"
@@ -373,6 +375,10 @@ function StrengthPage({ lastCheck, setLastCheck }) {
         <div
           className="meter"
           aria-label={`Уровень стойкости: ${result.level}`}
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={5}
+          aria-valuenow={result.score}
         >
           {[1, 2, 3, 4, 5].map((n) => (
             <i
