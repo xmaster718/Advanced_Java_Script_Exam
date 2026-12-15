@@ -296,13 +296,19 @@ function StrengthPage({ lastCheck, setLastCheck }) {
       .then((data) => {
         if (!Array.isArray(data.patterns))
           throw new Error("Файл шаблонов имеет неверный формат.");
-        setPatternList(
-          data.patterns.filter(
-            (item) =>
-              typeof item.id === "string" && typeof item.pattern === "string",
-          ),
-        );
-        setPatternStatus(data.patterns.length ? "ready" : "empty");
+        const validPatterns = data.patterns.filter((item) => {
+          if (typeof item.id !== "string" || typeof item.pattern !== "string") {
+            return false;
+          }
+          try {
+            new RegExp(item.pattern, item.flags || "");
+            return true;
+          } catch {
+            return false;
+          }
+        });
+        setPatternList(validPatterns);
+        setPatternStatus(validPatterns.length ? "ready" : "empty");
       })
       .catch((error) => {
         if (error.name !== "AbortError") setPatternStatus("error");
