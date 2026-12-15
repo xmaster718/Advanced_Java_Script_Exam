@@ -32,16 +32,18 @@ export function parseRange(text) {
 
     // Пустые строки пропускаем
     if (line !== "") {
-      const parts = line.split(":");
-      const suffix = parts[0];
+      const separator = line.indexOf(":");
+      if (separator === -1) continue;
 
-      // Если число не удалось прочитать, считаем его нулём
-      let count = parseInt(parts[1], 10);
-      if (isNaN(count)) {
-        count = 0;
-      }
+      const suffix = line.slice(0, separator).trim().toUpperCase();
+      const countText = line.slice(separator + 1).trim();
+      const count = Number(countText);
 
-      result.push({ suffix: suffix, count: count });
+      // Игнорируем повреждённые строки, чтобы не показывать ложные совпадения.
+      if (!/^[A-F0-9]{35}$/.test(suffix)) continue;
+      if (!/^\d+$/.test(countText) || !Number.isSafeInteger(count)) continue;
+
+      result.push({ suffix, count });
     }
   }
 
