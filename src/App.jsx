@@ -281,6 +281,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
 
 function StrengthPage({ lastCheck, setLastCheck }) {
   const [value, setValue] = useState(lastCheck);
+  const [showPassword, setShowPassword] = useState(false);
   const [patternList, setPatternList] = useState([]);
   const [patternStatus, setPatternStatus] = useState("loading");
   useEffect(() => {
@@ -337,7 +338,7 @@ function StrengthPage({ lastCheck, setLastCheck }) {
         <label htmlFor="strength-input">Пароль для анализа</label>
         <input
           id="strength-input"
-          type="password"
+          type={showPassword ? "text" : "password"}
           value={value}
           onChange={(event) => {
             setValue(event.target.value);
@@ -346,6 +347,15 @@ function StrengthPage({ lastCheck, setLastCheck }) {
           autoComplete="new-password"
           placeholder="Введите пароль для анализа"
         />
+        <button
+          type="button"
+          className="ghost"
+          onClick={() => setShowPassword((visible) => !visible)}
+          aria-pressed={showPassword}
+          aria-controls="strength-input"
+        >
+          {showPassword ? "Скрыть" : "Показать"}
+        </button>
         <div className="meter-label">
           <span>Оценка стойкости</span>
           <b
