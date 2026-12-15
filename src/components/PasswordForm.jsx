@@ -92,9 +92,16 @@ export default function PasswordForm({ onSubmit, loading }) {
           autoComplete="new-password"
           maxLength={128}
           required
-          aria-label="Пароль"
+          id="leak-password"
+          aria-label="Пароль для проверки утечек"
         />
-        <button type="button" className="ghost" onClick={toggleShow}>
+        <button
+          type="button"
+          className="ghost"
+          onClick={toggleShow}
+          aria-pressed={show}
+          aria-controls="leak-password"
+        >
           {toggleLabel}
         </button>
       </div>
