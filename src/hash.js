@@ -8,15 +8,10 @@ export async function sha1Hex(text) {
   const buf = await crypto.subtle.digest("SHA-1", data);
   const bytes = new Uint8Array(buf);
 
-  // Каждый байт представляем двумя hex-символами, чтобы сравнить с ответом API.
-  let result = "";
-  for (let i = 0; i < bytes.length; i++) {
-    let hex = bytes[i].toString(16);
-    hex = hex.padStart(2, "0");
-    result = result + hex;
-  }
-
-  return result.toUpperCase();
+  // Каждый байт кодируется двумя hex-символами для сопоставления с API.
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
 }
 
 export const API = "https://api.pwnedpasswords.com/range/";
