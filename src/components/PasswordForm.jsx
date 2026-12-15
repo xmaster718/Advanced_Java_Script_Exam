@@ -25,7 +25,7 @@ export default function PasswordForm({ onSubmit, loading }) {
     }
 
     // Проверка: пароль слишком длинный
-    if (password.length > 128) {
+    if ([...password].length > 128) {
       setError("Пароль слишком длинный (максимум 128 символов)");
       return;
     }
@@ -122,7 +122,9 @@ export default function PasswordForm({ onSubmit, loading }) {
         пароль.
       </p>
 
-      {errorBlock}
+      <div aria-live="polite" aria-atomic="true">
+        {errorBlock}
+      </div>
 
       <button type="submit" disabled={loading} className="button-primary full">
         {submitLabel}
