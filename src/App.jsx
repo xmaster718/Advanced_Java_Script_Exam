@@ -154,7 +154,9 @@ function LeakPage({ lastCheck, setLastCheck }) {
       });
     return () => controller.abort();
   }, [query]);
-  const match = query ? rows.find((row) => row.suffix === query.suffix) : null;
+  const match = query && status === "done"
+    ? rows.find((row) => row.suffix === query.suffix)
+    : null;
   return (
     <main className="page">
       <section className="hero">
