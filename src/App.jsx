@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   HashRouter,
   NavLink,
@@ -10,6 +10,7 @@ import {
 import { sha1Hex, parseRange, API, PREFIX_LEN } from "./hash.js";
 import PasswordForm from "./components/PasswordForm.jsx";
 import ResultCard from "./components/ResultCard.jsx";
+import CheckAnimation from "./components/CheckAnimation.jsx";
 import ServerRequestInfo from "./components/ServerRequestInfo.jsx";
 import HashList from "./components/HashList.jsx";
 
@@ -225,18 +226,37 @@ function LeakPage({ lastCheck, setLastCheck }) {
   const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
   const [servedFromMemory, setServedFromMemory] = useState(false);
+  const requestController = useRef(null);
   async function check(password) {
-    const hash = await sha1Hex(password);
-    setLastCheck(password);
-    // API получает первые пять символов; остаток понадобится для локального сравнения.
-    setQuery({
-      prefix: hash.slice(0, PREFIX_LEN),
-      suffix: hash.slice(PREFIX_LEN),
-    });
+    requestController.current?.abort();
+    setError("");
+    setStatus("hashing");
+    try {
+      const hash = await sha1Hex(password);
+      setLastCheck(password);
+      // API получает первые пять символов; остаток понадобится для локального сравнения.
+      setQuery({
+        prefix: hash.slice(0, PREFIX_LEN),
+        suffix: hash.slice(PREFIX_LEN),
+      });
+    } catch {
+      setError("Не удалось вычислить хеш в этом браузере. Попробуйте ещё раз.");
+      setStatus("error");
+    }
   }
   useEffect(() => {
     if (!query) return;
     const controller = new AbortController();
+    requestController.current = controller;
+    const requestStartedAt = Date.now();
+    let finishTimer = null;
+    const finishAfterAnimation = (finish) => {
+      window.clearTimeout(finishTimer);
+      const remaining = Math.max(0, 520 - (Date.now() - requestStartedAt));
+      finishTimer = window.setTimeout(() => {
+        if (!controller.signal.aborted) finish();
+      }, remaining);
+    };
     setStatus("loading");
     setError("");
     // Кэш живёт только в памяти вкладки и не сохраняется между перезагрузками.
@@ -261,8 +281,10 @@ function LeakPage({ lastCheck, setLastCheck }) {
     // Запрос отменяется, если пользователь уходит со страницы или вводит другой пароль.
     request
       .then((parsed) => {
-        setRows(parsed);
-        setStatus(parsed.length ? "done" : "empty");
+        finishAfterAnimation(() => {
+          setRows(parsed);
+          setStatus(parsed.length ? "done" : "empty");
+        });
       })
       .catch(async (error) => {
         if (error.name === "AbortError") return;
@@ -275,19 +297,29 @@ function LeakPage({ lastCheck, setLastCheck }) {
           const data = await response.json();
           if (!Array.isArray(data.rows))
             throw new Error("Локальный пример повреждён");
-          setRows(data.rows);
-          setStatus("fallback");
+          finishAfterAnimation(() => {
+            setRows(data.rows);
+            setStatus("fallback");
+          });
         } catch (fallbackError) {
           if (fallbackError.name === "AbortError") return;
-          setError(
-            navigator.onLine
-              ? `${error.message}. Локальный учебный пример тоже недоступен.`
-              : "Нет подключения. Локальный учебный пример не удалось загрузить.",
-          );
-          setStatus("error");
+          finishAfterAnimation(() => {
+            setError(
+              navigator.onLine
+                ? `${error.message}. Локальный учебный пример тоже недоступен.`
+                : "Нет подключения. Локальный учебный пример не удалось загрузить.",
+            );
+            setStatus("error");
+          });
         }
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      window.clearTimeout(finishTimer);
+      if (requestController.current === controller) {
+        requestController.current = null;
+      }
+    };
   }, [query]);
   const match = query && status === "done"
     ? rows.find((row) => row.suffix === query.suffix)
@@ -343,7 +375,10 @@ function LeakPage({ lastCheck, setLastCheck }) {
           </p>
         </div>
       </section>
-      <PasswordForm onSubmit={check} loading={status === "loading"} />
+      <PasswordForm
+        onSubmit={check}
+        loading={status === "hashing" || status === "loading"}
+      />
       <div className="privacy-note" data-reveal>
         <span className="lock-icon">⌑</span>
         <span>
@@ -354,10 +389,8 @@ function LeakPage({ lastCheck, setLastCheck }) {
         </span>
         <span className="privacy-check">✓</span>
       </div>
-      {status === "loading" && (
-        <div className="card state-card" role="status" data-reveal>
-          <span className="spinner" /> Ищем совпадения, не раскрывая ваш пароль…
-        </div>
+      {(status === "hashing" || status === "loading") && (
+        <CheckAnimation phase={status} />
       )}
       {status === "error" && (
         <div className="card state-card error-card" role="alert" data-reveal>
