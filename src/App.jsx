@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { HashRouter, NavLink, Route, Routes } from "react-router-dom";
+import {
+  HashRouter,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { sha1Hex, parseRange, API, PREFIX_LEN } from "./hash.js";
 import PasswordForm from "./components/PasswordForm.jsx";
 import ResultCard from "./components/ResultCard.jsx";
@@ -56,28 +63,129 @@ function getStrength(value, patternList) {
   return { checks, level, score: Math.min(5, score), patternsFound: penalty };
 }
 
+function AnimatedNavLink({ to, onClick, ...props }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  function handleClick(event) {
+    onClick?.(event);
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    const destination = typeof to === "string" ? to : to.pathname;
+    if (location.pathname === destination) return;
+
+    event.preventDefault();
+    const changePage = () => navigate(to);
+    if (typeof document.startViewTransition === "function") {
+      document.startViewTransition(changePage);
+    } else {
+      changePage();
+    }
+  }
+
+  return <NavLink to={to} {...props} onClick={handleClick} />;
+}
+
 function Shell({ children }) {
+  const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const observed = new WeakSet();
+    let revealIndex = 0;
+
+    const revealObserver = reducedMotion
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              entry.target.classList.toggle(
+                "is-visible",
+                entry.isIntersecting,
+              );
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+        );
+
+    function observeTree(node) {
+      if (!(node instanceof Element)) return;
+      const targets = [];
+      if (node.matches("[data-reveal]")) targets.push(node);
+      targets.push(...node.querySelectorAll("[data-reveal]"));
+
+      targets.forEach((target) => {
+        if (observed.has(target)) return;
+        observed.add(target);
+        target.classList.add("scroll-reveal");
+        target.style.setProperty(
+          "--reveal-delay",
+          `${Math.min(revealIndex++ % 4, 3) * 75}ms`,
+        );
+
+        if (reducedMotion) {
+          target.classList.add("is-visible");
+          return;
+        }
+
+        const bounds = target.getBoundingClientRect();
+        if (bounds.top < window.innerHeight && bounds.bottom > 0) {
+          target.classList.add("is-visible");
+        }
+        revealObserver.observe(target);
+      });
+    }
+
+    observeTree(document.body);
+    const contentObserver = new MutationObserver((changes) => {
+      changes.forEach((change) =>
+        change.addedNodes.forEach(observeTree),
+      );
+    });
+    contentObserver.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      contentObserver.disconnect();
+      revealObserver?.disconnect();
+    };
+  }, [location.pathname]);
+
   return (
     <div className="app-shell">
       <header className="topbar">
-        <NavLink to="/" className="brand">
+        <AnimatedNavLink to="/" className="brand">
           <span className="brand-mark">S</span>
           <span>
             Shield<span className="brand-light">Check</span>
             <small>Цифровая гигиена без лишних обещаний</small>
           </span>
-        </NavLink>
+        </AnimatedNavLink>
         <nav aria-label="Основная навигация">
-          <NavLink to="/" end>
+          <AnimatedNavLink to="/" end>
             Проверить пароль
-          </NavLink>
-          <NavLink to="/strength">Анализ стойкости</NavLink>
+          </AnimatedNavLink>
+          <AnimatedNavLink to="/strength">Анализ стойкости</AnimatedNavLink>
         </nav>
         <span className="safe-pill">
           <i /> Проверка в браузере
         </span>
       </header>
-      {children}
+      <div key={location.pathname} className="route-screen">
+        {children}
+      </div>
       <footer className="site-footer">
         <div className="footer-main">
           <div className="footer-brand">
@@ -89,8 +197,8 @@ function Shell({ children }) {
           </div>
           <div className="footer-column">
             <b>Инструменты</b>
-            <NavLink to="/">Проверка утечек</NavLink>
-            <NavLink to="/strength">Анализ стойкости</NavLink>
+            <AnimatedNavLink to="/">Проверка утечек</AnimatedNavLink>
+            <AnimatedNavLink to="/strength">Анализ стойкости</AnimatedNavLink>
           </div>
           <div className="footer-column">
             <b>Источники</b>
@@ -186,7 +294,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
     : null;
   return (
     <main className="page">
-      <section className="hero">
+      <section className="hero" data-reveal>
         <div>
           <span className="eyebrow">
             <span className="eyebrow-dot" /> ПРОВЕРКА БЕЗ РАСКРЫТИЯ ПАРОЛЯ
@@ -208,7 +316,11 @@ function LeakPage({ lastCheck, setLastCheck }) {
           <div className="shield">✓</div>
         </div>
       </section>
-      <section className="trust-strip" aria-label="Ключевые свойства проверки">
+      <section
+        className="trust-strip"
+        aria-label="Ключевые свойства проверки"
+        data-reveal
+      >
         <div>
           <span className="trust-number">01</span>
           <p>
@@ -232,7 +344,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
         </div>
       </section>
       <PasswordForm onSubmit={check} loading={status === "loading"} />
-      <div className="privacy-note">
+      <div className="privacy-note" data-reveal>
         <span className="lock-icon">⌑</span>
         <span>
           <b>Пароль остаётся у вас</b>
@@ -243,12 +355,12 @@ function LeakPage({ lastCheck, setLastCheck }) {
         <span className="privacy-check">✓</span>
       </div>
       {status === "loading" && (
-        <div className="card state-card" role="status">
+        <div className="card state-card" role="status" data-reveal>
           <span className="spinner" /> Ищем совпадения, не раскрывая ваш пароль…
         </div>
       )}
       {status === "error" && (
-        <div className="card state-card error-card" role="alert">
+        <div className="card state-card error-card" role="alert" data-reveal>
           <h2>Не удалось завершить проверку</h2>
           <p>{error}</p>
           <button
@@ -260,7 +372,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
         </div>
       )}
       {status === "empty" && (
-        <div className="card state-card">
+        <div className="card state-card" data-reveal>
           <h2>Совпадений не найдено</h2>
           <p>
             Сервис не вернул записи для этого префикса. Это не подтверждает
@@ -269,7 +381,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
         </div>
       )}
       {status === "fallback" && (
-        <div className="card state-card">
+        <div className="card state-card" data-reveal>
           <div>
             <h2>Офлайн‑пример вместо живой проверки</h2>
             <p>
@@ -300,8 +412,8 @@ function LeakPage({ lastCheck, setLastCheck }) {
           />
         </>
       )}
-      <section className="content-section" id="how-it-works">
-        <div className="section-heading">
+      <section className="content-section" id="how-it-works" data-reveal>
+        <div className="section-heading" data-reveal>
           <span className="eyebrow">
             <span className="eyebrow-dot" /> ПРОСТО И ПРОЗРАЧНО
           </span>
@@ -311,7 +423,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
           </p>
         </div>
         <div className="how-grid">
-          <article>
+          <article data-reveal>
             <span>01</span>
             <h3>Хешируем здесь</h3>
             <p>
@@ -319,7 +431,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
               передаётся.
             </p>
           </article>
-          <article>
+          <article data-reveal>
             <span>02</span>
             <h3>Отправляем префикс</h3>
             <p>
@@ -327,7 +439,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
               k‑анонимности.
             </p>
           </article>
-          <article>
+          <article data-reveal>
             <span>03</span>
             <h3>Сверяем локально</h3>
             <p>
@@ -337,55 +449,59 @@ function LeakPage({ lastCheck, setLastCheck }) {
           </article>
         </div>
       </section>
-      <section className="feature-section">
-        <div className="feature-copy">
+      <section className="feature-section" data-reveal>
+        <div className="feature-copy" data-reveal>
           <span className="eyebrow"><span className="eyebrow-dot" /> ПОНЯТНАЯ ПРИВАТНОСТЬ</span>
           <h2>Безопасность — это ещё и понимать, что происходит</h2>
           <p>ShieldCheck объясняет результат и показывает границы проверки. Это учебный инструмент, а не обещание абсолютной защиты.</p>
-          <NavLink className="text-link" to="/strength">Перейти к анализу стойкости <span aria-hidden="true">→</span></NavLink>
+          <AnimatedNavLink className="text-link" to="/strength">
+            Перейти к анализу стойкости <span aria-hidden="true">→</span>
+          </AnimatedNavLink>
         </div>
         <div className="feature-list">
-          <article>
+          <article data-reveal>
             <span>01</span>
             <div><b>Никакой регистрации</b><p>Для проверки не нужен аккаунт, электронная почта или профиль.</p></div>
           </article>
-          <article>
+          <article data-reveal>
             <span>02</span>
             <div><b>Только нужные данные</b><p>Полный хеш остаётся в браузере; API получает только его короткий префикс.</p></div>
           </article>
-          <article>
+          <article data-reveal>
             <span>03</span>
             <div><b>Рекомендации без магии</b><p>Оценка стойкости основана на понятных правилах и простых шаблонах.</p></div>
           </article>
         </div>
       </section>
-      <section className="faq-section" id="faq">
-        <div className="section-heading">
+      <section className="faq-section" id="faq" data-reveal>
+        <div className="section-heading" data-reveal>
           <span className="eyebrow"><span className="eyebrow-dot" /> ЧАСТЫЕ ВОПРОСЫ</span>
           <h2>Что важно знать</h2>
         </div>
         <div className="faq-list">
-          <details>
+          <details data-reveal>
             <summary>Мой пароль отправляется на сайт проверки?</summary>
             <p>Нет. Браузер вычисляет SHA‑1, а внешнему API отправляется только первые пять символов хеша. Полный хеш сравнивается с ответом на вашем устройстве.</p>
           </details>
-          <details>
+          <details data-reveal>
             <summary>Если пароль не найден, значит он безопасный?</summary>
             <p>Не обязательно. Это означает только, что совпадение не обнаружено в полученном диапазоне. Используйте уникальные длинные пароли и менеджер паролей.</p>
           </details>
-          <details>
+          <details data-reveal>
             <summary>Что означает офлайн‑пример?</summary>
             <p>Если API недоступен, сайт может показать вымышленные демонстрационные данные. Они помечаются отдельно и не являются результатом реальной проверки.</p>
           </details>
         </div>
       </section>
-      <section className="closing-cta">
+      <section className="closing-cta" data-reveal>
         <div>
           <span className="eyebrow">СЛЕДУЮЩИЙ ШАГ</span>
           <h2>Проверьте не только утечки, но и привычки</h2>
           <p>Оцените длину и состав пароля локально, не отправляя его на сервер.</p>
         </div>
-        <NavLink to="/strength" className="button-primary">Оценить стойкость <span aria-hidden="true">→</span></NavLink>
+          <AnimatedNavLink to="/strength" className="button-primary">
+            Оценить стойкость <span aria-hidden="true">→</span>
+          </AnimatedNavLink>
       </section>
     </main>
   );
@@ -433,7 +549,7 @@ function StrengthPage({ lastCheck, setLastCheck }) {
     [value, patternList],
   );
   return (
-    <main className="page secondary-page">
+    <main className="page secondary-page" data-reveal>
       <span className="eyebrow">
         <span className="eyebrow-dot" /> ЛАБОРАТОРИЯ ПАРОЛЯ
       </span>
@@ -446,7 +562,7 @@ function StrengthPage({ lastCheck, setLastCheck }) {
         Проверьте сочетание длины и распространённых шаблонов. Ввод остаётся
         только в памяти этой вкладки.
       </p>
-      <section className="card strength-card">
+      <section className="card strength-card" data-reveal>
         <label htmlFor="strength-input">Пароль для анализа</label>
         <input
           id="strength-input"

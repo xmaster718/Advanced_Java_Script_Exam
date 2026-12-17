@@ -64,7 +64,7 @@ export default function HashList({ rows, prefix, matchSuffix, limit = 50 }) {
   }, [rows, limit]);
 
   return (
-    <section className="card">
+    <section className="card" data-reveal>
       <h3>Список хешей из ответа ({rows.length})</h3>
       <p className="small-text">
         Показаны первые {limit}. Ваш хеш подсвечен, если найден.

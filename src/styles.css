@@ -139,3 +139,52 @@
   .footer-bottom { flex-direction: column; }
   .site-footer { padding-left: 20px !important; padding-right: 20px !important; }
 }
+
+/* Re-entering reveals while scrolling in either direction */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(.985);
+  filter: blur(4px);
+  transition:
+    opacity .62s ease,
+    transform .72s cubic-bezier(.2, .75, .25, 1),
+    filter .62s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+.route-screen {
+  transform-origin: center top;
+  animation: route-enter .58s cubic-bezier(.2, .75, .25, 1) both;
+}
+@keyframes route-enter {
+  from { opacity: 0; transform: translateY(20px) scale(.99); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+::view-transition-old(root) {
+  animation: route-exit .22s ease-in both;
+}
+::view-transition-new(root) {
+  animation: route-view-enter .42s ease-out both;
+}
+@keyframes route-exit {
+  to { opacity: 0; filter: blur(3px); }
+}
+@keyframes route-view-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal, .scroll-reveal.is-visible, .route-screen,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
