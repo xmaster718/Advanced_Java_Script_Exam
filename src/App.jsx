@@ -96,6 +96,23 @@ function AnimatedNavLink({ to, onClick, ...props }) {
   return <NavLink to={to} {...props} onClick={handleClick} />;
 }
 
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" focusable="false">
+        <circle cx="16" cy="16" r="13" fill="currentColor" />
+        <path
+          d="M8.5 12.2c5.1-1.5 11.2-.9 15.4 1.5M9.6 16.6c4.3-1.2 9.5-.7 13.1 1.4m-11.8 2.7c3.4-.9 7.3-.4 10.1 1.1"
+          fill="none"
+          stroke="#071109"
+          strokeLinecap="round"
+          strokeWidth="2"
+        />
+      </svg>
+    </span>
+  );
+}
+
 function Shell({ children }) {
   const location = useLocation();
 
@@ -168,7 +185,7 @@ function Shell({ children }) {
     <div className="app-shell">
       <header className="topbar">
         <AnimatedNavLink to="/" className="brand">
-          <span className="brand-mark">S</span>
+          <BrandMark />
           <span>
             Shield<span className="brand-light">Check</span>
             <small>Цифровая гигиена без лишних обещаний</small>
@@ -190,7 +207,7 @@ function Shell({ children }) {
       <footer className="site-footer">
         <div className="footer-main">
           <div className="footer-brand">
-            <span className="brand-mark">S</span>
+            <BrandMark />
             <div>
               <b>Shield<span className="brand-light">Check</span></b>
               <p>Учебный проект о безопасности паролей и приватности.</p>
