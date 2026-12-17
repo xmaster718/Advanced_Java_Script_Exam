@@ -7,8 +7,8 @@ export default function ResultCard({ match, total }) {
 
   if (match) {
     // Пароль найден в утечках
-    cardClass = "card bad";
-    title = " Пароль найден в утечках";
+    cardClass = "card bad result-card";
+    title = "Пароль найден в утечках";
     message = (
       <>
         Встречался <b>{match.count.toLocaleString("ru-RU")}</b> раз(а). Смените
@@ -19,8 +19,8 @@ export default function ResultCard({ match, total }) {
     matchCount = 1;
   } else {
     // Пароль не найден
-    cardClass = "card ok";
-    title = " В утечках не найден";
+    cardClass = "card ok result-card";
+    title = "В утечках не найден";
     message = (
       <>
         Совпадения нет. Это не гарантия надёжности — важны длина и уникальность
@@ -37,8 +37,26 @@ export default function ResultCard({ match, total }) {
   }
 
   return (
-    <section className={cardClass} aria-live="polite" aria-atomic="true">
-      <h2>{title}</h2>
+    <section
+      className={cardClass}
+      aria-live="polite"
+      aria-atomic="true"
+      data-reveal
+    >
+      <div className="result-heading">
+        <span
+          className={`result-icon ${match ? "result-icon-found" : "result-icon-clear"}`}
+          aria-hidden="true"
+        >
+          {match ? "!" : "✓"}
+        </span>
+        <div>
+          <span className="result-kicker">
+            {match ? "ТРЕБУЕТ ДЕЙСТВИЙ" : "ПРОВЕРКА ЗАВЕРШЕНА"}
+          </span>
+          <h2>{title}</h2>
+        </div>
+      </div>
       <p>{message}</p>
       <ul className="stats">
         <li>

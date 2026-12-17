@@ -4,7 +4,7 @@ import { API, PREFIX_LEN } from "../hash.js";
 export default function ServerRequestInfo({ prefix, suffix, total }) {
   const bits = PREFIX_LEN * 4;
   return (
-    <section className="card">
+    <section className="card" data-reveal>
       <h3>Что именно ушло на сервер</h3>
       <p className="label">Запрос:</p>
       <pre>

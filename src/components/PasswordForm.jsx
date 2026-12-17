@@ -83,7 +83,7 @@ export default function PasswordForm({ onSubmit, loading }) {
   }
 
   return (
-    <form className="card form-card" onSubmit={handleSubmit}>
+    <form className="card form-card" onSubmit={handleSubmit} data-reveal>
       <div className="row">
         <input
           type={inputType}
