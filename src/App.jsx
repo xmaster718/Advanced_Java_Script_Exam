@@ -69,16 +69,44 @@ function Shell({ children }) {
         </NavLink>
         <nav aria-label="Основная навигация">
           <NavLink to="/" end>
-            Проверка утечек
+            Проверить пароль
           </NavLink>
-          <NavLink to="/strength">Стойкость пароля</NavLink>
+          <NavLink to="/strength">Анализ стойкости</NavLink>
         </nav>
         <span className="safe-pill">
           <i /> Проверка в браузере
         </span>
       </header>
       {children}
-      <footer>Учебный проект · Пароли и формы не сохраняются</footer>
+      <footer className="site-footer">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <span className="brand-mark">S</span>
+            <div>
+              <b>Shield<span className="brand-light">Check</span></b>
+              <p>Учебный проект о безопасности паролей и приватности.</p>
+            </div>
+          </div>
+          <div className="footer-column">
+            <b>Инструменты</b>
+            <NavLink to="/">Проверка утечек</NavLink>
+            <NavLink to="/strength">Анализ стойкости</NavLink>
+          </div>
+          <div className="footer-column">
+            <b>Источники</b>
+            <a href="https://haveibeenpwned.com/" target="_blank" rel="noreferrer">
+              Have I Been Pwned?
+            </a>
+            <span>Проверка диапазона SHA‑1</span>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>Учебный проект · Интерфейс не сохраняет введённые пароли</span>
+          <a href="https://github.com/xmaster718/Advanced_Java_Script_Exam" target="_blank" rel="noreferrer">
+            Исходный код на GitHub ↗
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -176,9 +204,31 @@ function LeakPage({ lastCheck, setLastCheck }) {
         <div className="hero-art" aria-hidden="true">
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />
+          <div className="orbit orbit-three" />
           <div className="shield">✓</div>
-          <span className="spark spark-one">✳</span>
-          <span className="spark spark-two">·</span>
+        </div>
+      </section>
+      <section className="trust-strip" aria-label="Ключевые свойства проверки">
+        <div>
+          <span className="trust-number">01</span>
+          <p>
+            <b>Пароль остаётся в браузере</b>
+            <small>На сервер не отправляется исходный текст</small>
+          </p>
+        </div>
+        <div>
+          <span className="trust-number">05</span>
+          <p>
+            <b>Символов хеша в запросе</b>
+            <small>Остальная часть сравнивается локально</small>
+          </p>
+        </div>
+        <div>
+          <span className="trust-number">0</span>
+          <p>
+            <b>Аккаунтов и сохранений</b>
+            <small>Результат хранится только в этой вкладке</small>
+          </p>
         </div>
       </section>
       <PasswordForm onSubmit={check} loading={status === "loading"} />
@@ -250,31 +300,92 @@ function LeakPage({ lastCheck, setLastCheck }) {
           />
         </>
       )}
-      <section className="how-grid">
-        <article>
-          <span>01</span>
-          <h3>Хешируем здесь</h3>
+      <section className="content-section" id="how-it-works">
+        <div className="section-heading">
+          <span className="eyebrow">
+            <span className="eyebrow-dot" /> ПРОСТО И ПРОЗРАЧНО
+          </span>
+          <h2>Как проходит проверка</h2>
           <p>
-            Браузер считает SHA‑1 локально. Оригинальный пароль никуда не
-            передаётся.
+            Три шага показывают, что происходит с данными от ввода до результата.
           </p>
-        </article>
-        <article>
-          <span>02</span>
-          <h3>Отправляем префикс</h3>
-          <p>
-            API получает только первые пять символов хеша, как в модели
-            k‑анонимности.
-          </p>
-        </article>
-        <article>
-          <span>03</span>
-          <h3>Сверяем локально</h3>
-          <p>
-            Ответ загружается по сети; полный хеш сравнивается с ним только в
-            браузере.
-          </p>
-        </article>
+        </div>
+        <div className="how-grid">
+          <article>
+            <span>01</span>
+            <h3>Хешируем здесь</h3>
+            <p>
+              Браузер считает SHA‑1 локально. Оригинальный пароль никуда не
+              передаётся.
+            </p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Отправляем префикс</h3>
+            <p>
+              API получает только первые пять символов хеша, как в модели
+              k‑анонимности.
+            </p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Сверяем локально</h3>
+            <p>
+              Ответ загружается по сети; полный хеш сравнивается с ним только в
+              браузере.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section className="feature-section">
+        <div className="feature-copy">
+          <span className="eyebrow"><span className="eyebrow-dot" /> ПОНЯТНАЯ ПРИВАТНОСТЬ</span>
+          <h2>Безопасность — это ещё и понимать, что происходит</h2>
+          <p>ShieldCheck объясняет результат и показывает границы проверки. Это учебный инструмент, а не обещание абсолютной защиты.</p>
+          <NavLink className="text-link" to="/strength">Перейти к анализу стойкости <span aria-hidden="true">→</span></NavLink>
+        </div>
+        <div className="feature-list">
+          <article>
+            <span>01</span>
+            <div><b>Никакой регистрации</b><p>Для проверки не нужен аккаунт, электронная почта или профиль.</p></div>
+          </article>
+          <article>
+            <span>02</span>
+            <div><b>Только нужные данные</b><p>Полный хеш остаётся в браузере; API получает только его короткий префикс.</p></div>
+          </article>
+          <article>
+            <span>03</span>
+            <div><b>Рекомендации без магии</b><p>Оценка стойкости основана на понятных правилах и простых шаблонах.</p></div>
+          </article>
+        </div>
+      </section>
+      <section className="faq-section" id="faq">
+        <div className="section-heading">
+          <span className="eyebrow"><span className="eyebrow-dot" /> ЧАСТЫЕ ВОПРОСЫ</span>
+          <h2>Что важно знать</h2>
+        </div>
+        <div className="faq-list">
+          <details>
+            <summary>Мой пароль отправляется на сайт проверки?</summary>
+            <p>Нет. Браузер вычисляет SHA‑1, а внешнему API отправляется только первые пять символов хеша. Полный хеш сравнивается с ответом на вашем устройстве.</p>
+          </details>
+          <details>
+            <summary>Если пароль не найден, значит он безопасный?</summary>
+            <p>Не обязательно. Это означает только, что совпадение не обнаружено в полученном диапазоне. Используйте уникальные длинные пароли и менеджер паролей.</p>
+          </details>
+          <details>
+            <summary>Что означает офлайн‑пример?</summary>
+            <p>Если API недоступен, сайт может показать вымышленные демонстрационные данные. Они помечаются отдельно и не являются результатом реальной проверки.</p>
+          </details>
+        </div>
+      </section>
+      <section className="closing-cta">
+        <div>
+          <span className="eyebrow">СЛЕДУЮЩИЙ ШАГ</span>
+          <h2>Проверьте не только утечки, но и привычки</h2>
+          <p>Оцените длину и состав пароля локально, не отправляя его на сервер.</p>
+        </div>
+        <NavLink to="/strength" className="button-primary">Оценить стойкость <span aria-hidden="true">→</span></NavLink>
       </section>
     </main>
   );
