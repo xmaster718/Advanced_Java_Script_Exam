@@ -72,7 +72,6 @@ function Shell({ children }) {
             Проверка утечек
           </NavLink>
           <NavLink to="/strength">Стойкость пароля</NavLink>
-          <NavLink to="/privacy">О проекте</NavLink>
         </nav>
         <span className="safe-pill">
           <i /> Проверка в браузере
@@ -436,71 +435,6 @@ function StrengthPage({ lastCheck, setLastCheck }) {
   );
 }
 
-function PrivacyPage() {
-  return (
-    <main className="page secondary-page">
-      <span className="eyebrow">
-        <span className="eyebrow-dot" /> ПРОЕКТ И БЕЗОПАСНОСТЬ
-      </span>
-      <h1 className="page-title">
-        Понятно, что
-        <br />
-        <span>происходит с данными</span>
-      </h1>
-      <p className="page-intro">
-        ShieldCheck — учебный проект по теме проверки паролей по базе утечек
-        (тема 5).
-      </p>
-      <section className="card privacy-card">
-        <h2>Что защищаем</h2>
-        <p>
-          Пароль и его полный SHA‑1 хеш. Ввод используется только во время
-          проверки и не сохраняется в localStorage, cookie или серверную базу.
-        </p>
-        <h2>Что отправляется</h2>
-        <p>
-          Для поиска используется публичный сервис Pwned Passwords. По сети
-          уходит только 5 символов SHA‑1 префикса; сервис возвращает совпадающие
-          суффиксы, которые браузер сравнивает локально. Ответы кэшируются
-          браузером в памяти страницы.
-        </p>
-        <h2>Границы защиты</h2>
-        <p>
-          SHA‑1 здесь нужен только для поиска по утечкам, а не для хранения
-          пароля. Эта проверка не предотвращает взлом, не подтверждает
-          уникальность пароля и передаёт префикс внешнему API.
-        </p>
-        <h2>Для настоящего сервиса</h2>
-        <p>
-          Сервер обязан проверять ввод повторно, а учётные данные хранить с
-          солью и медленным алгоритмом хеширования. Нужны ограничение частоты
-          запросов, защищённая аутентификация, мониторинг и проверенные
-          заголовки безопасности.
-        </p>
-      </section>
-      <section className="note-panel">
-        <span className="note-icon">i</span>
-        <p>
-          <b>Политика контента (CSP)</b>
-          <br />
-          Для опубликованной сборки задана политика с ограничением источников. В
-          режиме разработки Vite добавляет служебные скрипты. Директиву
-          frame-ancestors нельзя надёжно установить через meta — на настоящем
-          сервере её следует отправлять HTTP-заголовком.
-        </p>
-      </section>
-      <a
-        className="source-link"
-        href="https://haveibeenpwned.com/API/v3#PwnedPasswords"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Документация Pwned Passwords ↗
-      </a>
-    </main>
-  );
-}
-
 export default function App() {
   const [lastCheck, setLastCheck] = useState("");
   return (
@@ -519,7 +453,6 @@ export default function App() {
               <StrengthPage lastCheck={lastCheck} setLastCheck={setLastCheck} />
             }
           />
-          <Route path="/privacy" element={<PrivacyPage />} />
           <Route
             path="*"
             element={
