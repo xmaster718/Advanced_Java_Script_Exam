@@ -2,7 +2,7 @@
 
 Учебный проект по курсу «Продвинутый курс JavaScript»: **трек 2, тема 5 — проверка паролей по утечкам**. Приложение демонстрирует проверку через Pwned Passwords по модели k-anonymity, локальный анализ стойкости и основы безопасной обработки пользовательского ввода.
 
-**Демо:** https://xmaster718.github.io/Advanced_Java_Script_Exam/
+**Сайт:** https://xmaster718.github.io/Advanced_Java_Script_Exam/
 
 ## Возможности
 
