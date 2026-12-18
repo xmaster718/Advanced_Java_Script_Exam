@@ -13,6 +13,7 @@ import ResultCard from "./components/ResultCard.jsx";
 import CheckAnimation from "./components/CheckAnimation.jsx";
 import ServerRequestInfo from "./components/ServerRequestInfo.jsx";
 import HashList from "./components/HashList.jsx";
+import SecurityRecommendations from "./components/SecurityRecommendations.jsx";
 
 const strengthRules = [
   {
@@ -196,6 +197,7 @@ function Shell({ children }) {
             Проверить пароль
           </AnimatedNavLink>
           <AnimatedNavLink to="/strength">Анализ стойкости</AnimatedNavLink>
+          <AnimatedNavLink to="/recommendations">Советы</AnimatedNavLink>
         </nav>
         <span className="safe-pill">
           <i /> Проверка в браузере
@@ -217,6 +219,7 @@ function Shell({ children }) {
             <b>Инструменты</b>
             <AnimatedNavLink to="/">Проверка утечек</AnimatedNavLink>
             <AnimatedNavLink to="/strength">Анализ стойкости</AnimatedNavLink>
+            <AnimatedNavLink to="/recommendations">Рекомендации</AnimatedNavLink>
           </div>
           <div className="footer-column">
             <b>Источники</b>
@@ -237,20 +240,30 @@ function Shell({ children }) {
   );
 }
 
-function LeakPage({ lastCheck, setLastCheck }) {
+function LeakPage({ setAnalysis }) {
   const [query, setQuery] = useState(null);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
   const [servedFromMemory, setServedFromMemory] = useState(false);
+  const [currentHash, setCurrentHash] = useState("");
   const requestController = useRef(null);
+  const checkStartedAt = useRef(0);
   async function check(password) {
     requestController.current?.abort();
+    checkStartedAt.current = Date.now();
+    setAnalysis((previous) => ({
+      ...previous,
+      breachStatus: "checking",
+      breachCount: null,
+      checkedAt: null,
+    }));
+    setCurrentHash("");
     setError("");
     setStatus("hashing");
     try {
       const hash = await sha1Hex(password);
-      setLastCheck(password);
+      setCurrentHash(hash);
       // API получает первые пять символов; остаток понадобится для локального сравнения.
       setQuery({
         prefix: hash.slice(0, PREFIX_LEN),
@@ -258,6 +271,11 @@ function LeakPage({ lastCheck, setLastCheck }) {
       });
     } catch {
       setError("Не удалось вычислить хеш в этом браузере. Попробуйте ещё раз.");
+      setAnalysis((previous) => ({
+        ...previous,
+        breachStatus: "unverified",
+        breachCount: null,
+      }));
       setStatus("error");
     }
   }
@@ -265,11 +283,18 @@ function LeakPage({ lastCheck, setLastCheck }) {
     if (!query) return;
     const controller = new AbortController();
     requestController.current = controller;
-    const requestStartedAt = Date.now();
     let finishTimer = null;
     const finishAfterAnimation = (finish) => {
       window.clearTimeout(finishTimer);
-      const remaining = Math.max(0, 520 - (Date.now() - requestStartedAt));
+      const minDuration = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches
+        ? 0
+        : 10000;
+      const remaining = Math.max(
+        0,
+        minDuration - (Date.now() - checkStartedAt.current),
+      );
       finishTimer = window.setTimeout(() => {
         if (!controller.signal.aborted) finish();
       }, remaining);
@@ -299,6 +324,13 @@ function LeakPage({ lastCheck, setLastCheck }) {
     request
       .then((parsed) => {
         finishAfterAnimation(() => {
+          const match = parsed.find((row) => row.suffix === query.suffix);
+          setAnalysis((previous) => ({
+            ...previous,
+            breachStatus: match ? "found" : "not-found",
+            breachCount: match?.count ?? null,
+            checkedAt: Date.now(),
+          }));
           setRows(parsed);
           setStatus(parsed.length ? "done" : "empty");
         });
@@ -315,12 +347,24 @@ function LeakPage({ lastCheck, setLastCheck }) {
           if (!Array.isArray(data.rows))
             throw new Error("Локальный пример повреждён");
           finishAfterAnimation(() => {
+            setAnalysis((previous) => ({
+              ...previous,
+              breachStatus: "unverified",
+              breachCount: null,
+              checkedAt: null,
+            }));
             setRows(data.rows);
             setStatus("fallback");
           });
         } catch (fallbackError) {
           if (fallbackError.name === "AbortError") return;
           finishAfterAnimation(() => {
+            setAnalysis((previous) => ({
+              ...previous,
+              breachStatus: "unverified",
+              breachCount: null,
+              checkedAt: null,
+            }));
             setError(
               navigator.onLine
                 ? `${error.message}. Локальный учебный пример тоже недоступен.`
@@ -407,7 +451,7 @@ function LeakPage({ lastCheck, setLastCheck }) {
         <span className="privacy-check">✓</span>
       </div>
       {(status === "hashing" || status === "loading") && (
-        <CheckAnimation phase={status} />
+        <CheckAnimation phase={status} hash={currentHash} />
       )}
       {status === "error" && (
         <div className="card state-card error-card" role="alert" data-reveal>
@@ -415,7 +459,10 @@ function LeakPage({ lastCheck, setLastCheck }) {
           <p>{error}</p>
           <button
             className="ghost"
-            onClick={() => setQuery((value) => value && { ...value })}
+            onClick={() => {
+              checkStartedAt.current = Date.now();
+              setQuery((value) => value && { ...value });
+            }}
           >
             Попробовать снова
           </button>
@@ -557,8 +604,9 @@ function LeakPage({ lastCheck, setLastCheck }) {
   );
 }
 
-function StrengthPage({ lastCheck, setLastCheck }) {
-  const [value, setValue] = useState(lastCheck);
+function StrengthPage({ setAnalysis }) {
+  const [value, setValue] = useState("");
+  const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [patternList, setPatternList] = useState([]);
   const [patternStatus, setPatternStatus] = useState("loading");
@@ -598,6 +646,27 @@ function StrengthPage({ lastCheck, setLastCheck }) {
     () => getStrength(value, patternList),
     [value, patternList],
   );
+  useEffect(() => {
+    if (patternStatus === "loading" || !hasAnalyzed) return;
+    const strength = value
+      ? {
+          score: result.score,
+          level: result.level,
+          patternsFound: result.patternsFound,
+        }
+      : null;
+    setAnalysis((previous) => {
+      const old = previous.strength;
+      if (
+        old?.score === strength?.score &&
+        old?.level === strength?.level &&
+        old?.patternsFound === strength?.patternsFound
+      ) {
+        return previous;
+      }
+      return { ...previous, strength };
+    });
+  }, [hasAnalyzed, patternStatus, result.level, result.patternsFound, result.score, setAnalysis, value]);
   return (
     <main className="page secondary-page" data-reveal>
       <span className="eyebrow">
@@ -620,7 +689,7 @@ function StrengthPage({ lastCheck, setLastCheck }) {
           value={value}
           onChange={(event) => {
             setValue(event.target.value);
-            setLastCheck(event.target.value);
+            setHasAnalyzed(true);
           }}
           autoComplete="new-password"
           placeholder="Введите пароль для анализа"
@@ -713,7 +782,12 @@ function StrengthPage({ lastCheck, setLastCheck }) {
 }
 
 export default function App() {
-  const [lastCheck, setLastCheck] = useState("");
+  const [analysis, setAnalysis] = useState({
+    breachStatus: "none",
+    breachCount: null,
+    checkedAt: null,
+    strength: null,
+  });
   return (
     <HashRouter>
       <Shell>
@@ -721,19 +795,23 @@ export default function App() {
           <Route
             path="/"
             element={
-              <LeakPage lastCheck={lastCheck} setLastCheck={setLastCheck} />
+              <LeakPage setAnalysis={setAnalysis} />
             }
           />
           <Route
             path="/strength"
             element={
-              <StrengthPage lastCheck={lastCheck} setLastCheck={setLastCheck} />
+              <StrengthPage setAnalysis={setAnalysis} />
             }
+          />
+          <Route
+            path="/recommendations"
+            element={<SecurityRecommendations analysis={analysis} />}
           />
           <Route
             path="*"
             element={
-              <LeakPage lastCheck={lastCheck} setLastCheck={setLastCheck} />
+              <LeakPage setAnalysis={setAnalysis} />
             }
           />
         </Routes>
