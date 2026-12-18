@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 // Форма с контролируемым полем и проверкой ввода.
-export default function PasswordForm({ onSubmit, loading }) {
+export default function PasswordForm({ onSubmit, onInput, loading }) {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
@@ -37,6 +37,7 @@ export default function PasswordForm({ onSubmit, loading }) {
 
   function handlePasswordChange(e) {
     setPassword(e.target.value);
+    onInput?.(Boolean(e.target.value));
   }
 
   function toggleShow() {
@@ -74,6 +75,7 @@ export default function PasswordForm({ onSubmit, loading }) {
         className="ghost small"
         onClick={function () {
           setPassword(example);
+          onInput?.(true);
           setError("");
         }}
       >

@@ -197,7 +197,6 @@ function Shell({ children }) {
             Проверить пароль
           </AnimatedNavLink>
           <AnimatedNavLink to="/strength">Анализ стойкости</AnimatedNavLink>
-          <AnimatedNavLink to="/recommendations">Советы</AnimatedNavLink>
         </nav>
         <span className="safe-pill">
           <i /> Проверка в браузере
@@ -219,7 +218,6 @@ function Shell({ children }) {
             <b>Инструменты</b>
             <AnimatedNavLink to="/">Проверка утечек</AnimatedNavLink>
             <AnimatedNavLink to="/strength">Анализ стойкости</AnimatedNavLink>
-            <AnimatedNavLink to="/recommendations">Рекомендации</AnimatedNavLink>
           </div>
           <div className="footer-column">
             <b>Источники</b>
@@ -240,17 +238,20 @@ function Shell({ children }) {
   );
 }
 
-function LeakPage({ setAnalysis }) {
+function LeakPage({ setAnalysis, analysis }) {
   const [query, setQuery] = useState(null);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
   const [servedFromMemory, setServedFromMemory] = useState(false);
   const [currentHash, setCurrentHash] = useState("");
+  const [isEditingPassword, setIsEditingPassword] = useState(false);
   const requestController = useRef(null);
   const checkStartedAt = useRef(0);
   async function check(password) {
     requestController.current?.abort();
+    setQuery(null);
+    setIsEditingPassword(false);
     checkStartedAt.current = Date.now();
     setAnalysis((previous) => ({
       ...previous,
@@ -438,6 +439,7 @@ function LeakPage({ setAnalysis }) {
       </section>
       <PasswordForm
         onSubmit={check}
+        onInput={setIsEditingPassword}
         loading={status === "hashing" || status === "loading"}
       />
       <div className="privacy-note" data-reveal>
@@ -508,6 +510,9 @@ function LeakPage({ setAnalysis }) {
             matchSuffix={match?.suffix}
           />
         </>
+      )}
+      {query && !isEditingPassword && !["hashing", "loading"].includes(status) && (
+        <SecurityRecommendations analysis={analysis} embedded />
       )}
       <section className="content-section" id="how-it-works" data-reveal>
         <div className="section-heading" data-reveal>
@@ -795,7 +800,7 @@ export default function App() {
           <Route
             path="/"
             element={
-              <LeakPage setAnalysis={setAnalysis} />
+              <LeakPage setAnalysis={setAnalysis} analysis={analysis} />
             }
           />
           <Route
@@ -805,13 +810,9 @@ export default function App() {
             }
           />
           <Route
-            path="/recommendations"
-            element={<SecurityRecommendations analysis={analysis} />}
-          />
-          <Route
             path="*"
             element={
-              <LeakPage setAnalysis={setAnalysis} />
+              <LeakPage setAnalysis={setAnalysis} analysis={analysis} />
             }
           />
         </Routes>

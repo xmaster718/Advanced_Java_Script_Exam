@@ -191,7 +191,7 @@ function getPersonalRecommendations(analysis) {
   return personalized;
 }
 
-export default function SecurityRecommendations({ analysis }) {
+export default function SecurityRecommendations({ analysis, embedded = false }) {
   const [completed, setCompleted] = useState(readChecklist);
   const [animatedProgress, setAnimatedProgress] = useState(0);
   const [priorityFilter, setPriorityFilter] = useState("all");
@@ -308,8 +308,10 @@ export default function SecurityRecommendations({ analysis }) {
     setCompleted((current) => ({ ...current, [id]: value }));
   }
 
+  const Page = embedded ? "section" : "main";
+
   return (
-    <main className="page secondary-page recommendations-page">
+    <Page className={`page secondary-page recommendations-page${embedded ? " recommendations-embedded" : ""}`}>
       <div className="recommendation-particle-field" aria-hidden="true">
         {backgroundParticles.map((particle) => <i key={particle} style={{ left: `${(particle * 37 + 4) % 100}%`, top: `${(particle * 61 + 11) % 100}%`, animationDuration: `${7 + (particle % 5) * 1.3}s`, animationDelay: `${particle * -0.43}s` }} />)}
       </div>
@@ -450,6 +452,6 @@ export default function SecurityRecommendations({ analysis }) {
       <p className="disclaimer recommendation-disclaimer">
         Персональные советы используют только результат последнего анализа в памяти приложения. Чеклист хранит лишь отметки о выполнении; введённые пароли не сохраняются.
       </p>
-    </main>
+    </Page>
   );
 }

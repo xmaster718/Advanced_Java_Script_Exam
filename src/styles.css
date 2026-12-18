@@ -583,6 +583,9 @@ body {
 
 /* Security recommendations center */
 .recommendations-page { position: relative; isolation: isolate; max-width: 1040px; }
+.recommendations-page.recommendations-embedded { max-width: none; min-height: 0; margin: 48px 0 0; padding: 38px 0 0; border-top: 1px solid #303030; }
+.recommendations-embedded .recommendation-particle-field { inset: 0; }
+.recommendations-embedded .recommendations-constellation { overflow: clip; }
 .recommendations-page > :not(.recommendation-particle-field) { position: relative; z-index: 1; }
 .recommendation-particle-field { position: absolute; z-index: 0; inset: -30px -7vw 0; overflow: hidden; pointer-events: none; opacity: .62; }
 .recommendation-particle-field i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #91ffc0; opacity: .15; box-shadow: 0 0 9px #28ef7d; animation-name: recommendation-particle-float; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
